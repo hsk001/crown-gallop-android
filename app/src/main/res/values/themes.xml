@@ -4,5 +4,7 @@
         <item name="android:windowBackground">@color/cg_background</item>
         <item name="android:statusBarColor">@color/cg_background</item>
         <item name="android:navigationBarColor">@color/cg_background</item>
+        <!-- Android 15+: keep the window below the status bar, so the game's fixed top bar sits correctly -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
     </style>
 </resources>
