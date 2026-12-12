@@ -2,7 +2,7 @@
 
 **Crown & Gallop** is an offline chess-puzzle game about two classic problems: placing queens so none attack each other (N-Queens) and moving a knight to visit every square once (the Knight's Tour). It is built as a single HTML file and packaged as an Android app that runs the same game in a WebView.
 
-Coded by **hsk001** · [Source](https://github.com/hsk001/crown-gallop-android)
+Coded by **hsk001** 
 
 ---
 
