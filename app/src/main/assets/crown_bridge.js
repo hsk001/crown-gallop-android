@@ -4,11 +4,22 @@
  *  1. Blob downloads: the game saves PNG/SVG/WebM by clicking a blob <a download>.
  *     WebView ignores that, so the bytes are sent to the native side to be saved.
  *  2. Back button: lets the native side close an open dialog first.
- *  (Anti-flicker layering lives in the game's own CSS, so nothing is added here.)
+ *  3. Anti-flicker: keeps animated layers and canvases on the GPU compositor (WebView only).
  */
 (function () {
   if (window.__cgBridge) return;
   window.__cgBridge = true;
+
+  // Anti-flicker (Android WebView only): keep animated layers on their own GPU layer
+  // so the background and the canvases are not repainted every frame.
+  var css =
+    "body::after,#bgPieces span{backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}" +
+    "#bgPieces{transform:translateZ(0);-webkit-transform:translateZ(0)}" +
+    "#fx,#glCv,#popCv{transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}" +
+    ".cell .nm{backface-visibility:hidden;-webkit-backface-visibility:hidden}";
+  var style = document.createElement("style");
+  style.textContent = css;
+  (document.head || document.documentElement).appendChild(style);
 
   // 1. Track blobs so their bytes can be read when the game clicks a download link.
   var blobs = new Map();
