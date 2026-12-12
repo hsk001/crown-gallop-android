@@ -27,7 +27,9 @@ jobs:
 
   release:
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -46,9 +48,15 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease --no-daemon
-      - name: Upload signed APK
-        uses: actions/upload-artifact@v4
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk CrownGallop.apk
+      - uses: actions/upload-artifact@v4
         with:
-          name: crown-gallop-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: CrownGallop-release-apk
+          path: CrownGallop.apk
           if-no-files-found: error
+      - name: Publish downloadable release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: CrownGallop.apk
