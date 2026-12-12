@@ -127,7 +127,9 @@ The app asks for one permission:
 - **VIBRATE**, for haptic feedback. It has no internet access and no storage permission.
 
 ---
+## Licence
 
-## Credits
+Crown & Gallop is licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-Coded by **hsk001**. Source code: https://github.com/hsk001/crown-gallop-android
+If you fork or modify this project, keep the copyright notice and the NOTICE file, and state the changes you made.
+
