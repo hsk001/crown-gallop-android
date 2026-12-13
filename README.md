@@ -21,7 +21,7 @@ Coded by **hsk001**
   <tr>
     <td align="center"><img src="screenshots/04-settings.png" width="240" alt="Settings Menu"/><br /><sub><b>Settings & Audio</b></sub></td>
     <td align="center"><img src="screenshots/05-victory.png" width="240" alt="Victory Celebration"/><br /><sub><b>Victory Animations</b></sub></td>
-    <td align="center"><img src="screenshots/06-pop-bubbles.png" width="240" alt="Ambient Bubble Background"/><br /><sub><b>Ambient Visuals</b></sub></td>
+    <td align="center"><img src="screenshots/06-pop-bubbles.png" width="240" alt="Pop Bubbles Victory Animation"/><br /><sub><b>Pop Bubbles</b></sub></td>
   </tr>
 </table>
 
