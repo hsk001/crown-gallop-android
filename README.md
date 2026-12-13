@@ -108,6 +108,7 @@ crown-gallop-android/
 ├── LICENSE                       # Apache License 2.0
 └── NOTICE                        # Attribution notice
 
+```
 ---
 
 ## Licence
