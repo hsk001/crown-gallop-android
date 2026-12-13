@@ -48,15 +48,19 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease --no-daemon
-      - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk CrownGallop.apk
+      - name: Name the APK with its version
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          APK_NAME="CrownGallop-v${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: CrownGallop-release-apk
-          path: CrownGallop.apk
+          path: ${{ env.APK_NAME }}
           if-no-files-found: error
       - name: Publish downloadable release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: CrownGallop.apk
+          files: ${{ env.APK_NAME }}
