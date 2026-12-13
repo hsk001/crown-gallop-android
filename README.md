@@ -21,7 +21,7 @@ Coded by **hsk001**
   <tr>
     <td align="center"><img src="screenshots/04-settings.png" width="240" alt="Settings Menu"/><br /><sub><b>Settings & Audio</b></sub></td>
     <td align="center"><img src="screenshots/05-victory.png" width="240" alt="Victory Celebration"/><br /><sub><b>Victory Animations</b></sub></td>
-    <td align="center"><img src="screenshots/06-pop-bubbles.png" width="240" alt="Pop Bubbles Victory Animation"/><br /><sub><b>Pop Bubbles</b></sub></td>
+    <td align="center"><img src="screenshots/06-pop-bubbles.png" width="240" alt="Pop bubbles victory animation"/><br /><sub><b>Pop Bubbles</b></sub></td>
   </tr>
 </table>
 
@@ -52,6 +52,7 @@ Coded by **hsk001**
 ### Themes & Motion
 - **Ten Curated Themes:** Regal Emerald, Ivory Study Green, Ivory Study Blue, Midnight Neon, Neon Arcade, Classic Walnut, Ocean Deep, Sakura Court, Neon Pink, and Matrix Green.
 - **Customizable Motion:** Toggle **Victory animations** off in Settings to keep the celebratory sound and summary without confetti or fireworks, or enable **Calm visuals** to reduce background motion.
+- **Pop Bubbles:** bubbles rise from the bottom of the screen, and tapping one pops it. Up to 10 are on screen at once.
 
 ### Rich Export Suite
 - **PNG Snapshot:** High-resolution image of the current board state.
@@ -103,4 +104,12 @@ crown-gallop-android/
 ├── web/                          # Favicons and icons for standalone web use
 ├── .github/workflows/android.yml # Automated CI build workflow
 ├── make_launcher.py              # Launcher icon generator script
-└── make_icons_final.py           # Full adaptive icon set generator
+├── make_icons_final.py           # Full adaptive icon set generator
+├── LICENSE                       # Apache License 2.0
+└── NOTICE                        # Attribution notice
+
+---
+
+## Licence
+
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). If you fork or modify this project, keep the copyright notice and the NOTICE file, and state your changes.
