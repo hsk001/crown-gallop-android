@@ -294,4 +294,3 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_LONG).show());
     }
 }
-```[span_0](start_span)[span_0](end_span)
