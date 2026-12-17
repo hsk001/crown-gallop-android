@@ -16,8 +16,10 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.view.View;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 import androidx.webkit.WebViewCompat;
@@ -44,6 +46,8 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private String bridgeJs;
+    private File lastShareFile;   // private copy of the last export, for sharing
+    private String lastShareMime;
 
     /** Exposed to the page as window.CrownBridge. Used to save blob downloads (PNG, SVG, WebM). */
     public class CrownBridge {
@@ -53,11 +57,18 @@ public class MainActivity extends Activity {
             saveFile(name, mime, base64);
         }
 
+        /** Opens the share sheet for the most recent export. */
+        @JavascriptInterface
+        public void shareLast() {
+            shareLastExport();
+        }
+
         @JavascriptInterface
         public void saveFile(String name, String mime, String base64) {
             try {
                 byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
                 String where = saveToDownloads(safeName(name), mime, bytes);
+                keepForShare(safeName(name), mime, bytes);
                 toast("Saved to " + where);
             } catch (Exception e) {
                 toast("Could not save file: " + e.getMessage());
@@ -70,6 +81,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         webView = new WebView(this);
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null); // GPU compositing: smoother animation
         // Match the game background so there is no white flash before the first paint.
         webView.setBackgroundColor(Color.parseColor("#0A1512"));
         setContentView(webView);
@@ -230,6 +242,40 @@ public class MainActivity extends Activity {
             out.write(bytes);
         }
         return file.getAbsolutePath();
+    }
+
+    private void keepForShare(String name, String mime, byte[] bytes) throws IOException {
+        File dir = new File(getCacheDir(), "exports");
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw new IOException("Cannot create share folder");
+        }
+        File file = new File(dir, name);
+        try (OutputStream out = new FileOutputStream(file)) {
+            out.write(bytes);
+        }
+        lastShareFile = file;
+        lastShareMime = mime;
+    }
+
+    private void shareLastExport() {
+        final File file = lastShareFile;
+        final String mime = lastShareMime;
+        if (file == null) {
+            toast("Nothing to share yet");
+            return;
+        }
+        runOnUiThread(() -> {
+            try {
+                Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType(mime);
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(send, "Share export"));
+            } catch (Exception e) {
+                toast("Could not share: " + e.getMessage());
+            }
+        });
     }
 
     private void toast(final String message) {
