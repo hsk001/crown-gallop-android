@@ -1,6 +1,7 @@
 package com.crowngallop.app;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -267,9 +268,13 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             try {
                 Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+                // WhatsApp and some other apps drop SVG files when they are sent as images,
+                // so SVG is shared as a generic document, which every app accepts.
+                String shareType = (mime == null || mime.startsWith("image/svg")) ? "application/octet-stream" : mime;
                 Intent send = new Intent(Intent.ACTION_SEND);
-                send.setType(mime);
+                send.setType(shareType);
                 send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.setClipData(ClipData.newRawUri("", uri));
                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 startActivity(Intent.createChooser(send, "Share export"));
             } catch (Exception e) {
