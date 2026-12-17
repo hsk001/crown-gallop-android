@@ -268,14 +268,21 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             try {
                 Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
-                // WhatsApp and some other apps drop SVG files when they are sent as images,
-                // so SVG is shared as a generic document, which every app accepts.
-                String shareType = (mime == null || mime.startsWith("image/svg")) ? "application/octet-stream" : mime;
+                boolean isSvg = (mime == null || mime.startsWith("image/svg")
+                        || file.getName().toLowerCase().endsWith(".svg"));
+
                 Intent send = new Intent(Intent.ACTION_SEND);
-                send.setType(shareType);
+                // Using "*/*" instead of "application/octet-stream" avoids WhatsApp rejecting
+                // an unknown binary stream while routing the SVG through the generic document handler.
+                send.setType(isSvg ? "*/*" : mime);
                 send.putExtra(Intent.EXTRA_STREAM, uri);
-                send.setClipData(ClipData.newRawUri("", uri));
+                send.putExtra(Intent.EXTRA_TITLE, file.getName());
+                send.setClipData(ClipData.newRawUri(file.getName(), uri));
                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                // Uncomment to force testing directly against WhatsApp instead of the share sheet:
+                // send.setPackage("com.whatsapp");
+
                 startActivity(Intent.createChooser(send, "Share export"));
             } catch (Exception e) {
                 toast("Could not share: " + e.getMessage());
@@ -287,3 +294,4 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> Toast.makeText(this, message, Toast.LENGTH_LONG).show());
     }
 }
+```[span_0](start_span)[span_0](end_span)
