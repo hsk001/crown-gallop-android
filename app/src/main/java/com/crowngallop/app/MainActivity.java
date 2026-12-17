@@ -28,11 +28,14 @@ import androidx.webkit.WebViewFeature;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Collections;
+import java.util.zip.ZipOutputStream;
+import java.util.zip.ZipEntry;
 
 /**
  * Hosts Crown & Gallop in a WebView served from a virtual https origin, so the page
@@ -258,36 +261,49 @@ public class MainActivity extends Activity {
         lastShareMime = mime;
     }
 
+    /** Packs an SVG export into a zip, because WhatsApp always attaches zip files. */
+    private File zipForShare(File svgFile) throws IOException {
+        String zipName = svgFile.getName().replaceAll("\\.svg$", "") + ".zip";
+        File zip = new File(svgFile.getParentFile(), zipName);
+        try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(zip));
+             InputStream in = new FileInputStream(svgFile)) {
+            out.putNextEntry(new ZipEntry(svgFile.getName()));
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+            }
+            out.closeEntry();
+        }
+        return zip;
+    }
+
     private void shareLastExport() {
-        final File file = lastShareFile;
+        final File source = lastShareFile;
         final String mime = lastShareMime;
-        if (file == null) {
+        if (source == null) {
             toast("Nothing to share yet");
             return;
         }
-        runOnUiThread(() -> {
+        new Thread(() -> {
             try {
+                File file = source;
+                String shareType = mime;
+                if (mime != null && mime.startsWith("image/svg")) {
+                    file = zipForShare(source);   // SVG goes out as a zip
+                    shareType = "application/zip";
+                }
                 Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
-                boolean isSvg = (mime == null || mime.startsWith("image/svg")
-                        || file.getName().toLowerCase().endsWith(".svg"));
-
                 Intent send = new Intent(Intent.ACTION_SEND);
-                // Using "*/*" instead of "application/octet-stream" avoids WhatsApp rejecting
-                // an unknown binary stream while routing the SVG through the generic document handler.
-                send.setType(isSvg ? "*/*" : mime);
+                send.setType(shareType);
                 send.putExtra(Intent.EXTRA_STREAM, uri);
-                send.putExtra(Intent.EXTRA_TITLE, file.getName());
-                send.setClipData(ClipData.newRawUri(file.getName(), uri));
+                send.setClipData(ClipData.newRawUri("", uri));
                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-                // Uncomment to force testing directly against WhatsApp instead of the share sheet:
-                // send.setPackage("com.whatsapp");
-
-                startActivity(Intent.createChooser(send, "Share export"));
+                runOnUiThread(() -> startActivity(Intent.createChooser(send, "Share export")));
             } catch (Exception e) {
-                toast("Could not share: " + e.getMessage());
+                runOnUiThread(() -> toast("Could not share: " + e.getMessage()));
             }
-        });
+        }).start();
     }
 
     private void toast(final String message) {
