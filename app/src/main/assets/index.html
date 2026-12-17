@@ -2478,7 +2478,7 @@ function svgBoard(st,ox,oy,size,anim){
     if(TRACE_HALO[S.theme]&&!anim)s+='<polyline points="'+pts+'" fill="none" stroke="#000" stroke-width="'+(cell*.16)+'" stroke-linejoin="round" stroke-linecap="round" opacity=".3"/>';
     if(S.tg.grad){var gq=st.path.map(function(p){return [ox+p.c*cell+cell/2,oy+p.r*cell+cell/2];});for(var gk=0;gk<gq.length-1;gk++){var gsv=anim?' opacity="0"':' opacity=".85"';s+='<line x1="'+gq[gk][0]+'" y1="'+gq[gk][1]+'" x2="'+gq[gk+1][0]+'" y2="'+gq[gk+1][1]+'" stroke="'+gradCol(gk/Math.max(1,gq.length-2))+'" stroke-width="'+(cell*.1)+'" stroke-linecap="round"'+gsv+'>'+(anim?'<set attributeName="opacity" to=".85" begin="'+(gk*0.35).toFixed(2)+'s" fill="freeze"/></line>':'</line>');}}
     s+='<polyline points="'+pts+'" fill="none" stroke="'+(S.tg.grad?"none":traceCol())+'" stroke-width="'+(cell*.1)+'" stroke-linejoin="round" stroke-linecap="round" opacity=".85"'+
-      (anim?' stroke-dasharray="'+len+'" stroke-dashoffset="'+len+'"><animate attributeName="stroke-dashoffset" from="'+len+'" to="0" dur="'+(st.path.length*0.12).toFixed(2)+'s" fill="freeze"/></polyline>':'/>');
+      (anim?' stroke-dasharray="'+len+'" stroke-dashoffset="'+len+'"><animate attributeName="stroke-dashoffset" from="'+len+'" to="0" dur="'+((st.path.length-1)*0.35).toFixed(2)+'s" fill="freeze"/></polyline>':'/>');
     if(st.march&&!anim)s+='<polyline points="'+pts+'" fill="none" stroke="'+marchCol()+'" stroke-width="'+(cell*.05)+'" stroke-dasharray="'+(cell*.14)+' '+(cell*.2)+'" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>';
   }
   if(st.start)s+='<circle cx="'+(ox+st.start.c*cell+cell/2)+'" cy="'+(oy+st.start.r*cell+cell/2)+'" r="'+(cell*.42)+'" fill="none" stroke="'+P.acc2+'" stroke-width="4"/>';
@@ -2533,7 +2533,7 @@ var PLAIN_SKINS={classic:1,outline:1,geometric:1,press:1};
 function knightCol(set){
   if(set==="neon"||set==="gilded") return null;
   if(S.tg.pmatch) return trailEndCol();
-  if(PLAIN_SKINS[set]) return null;
+  //if(PLAIN_SKINS[set]) return null;
   return KNIGHT_C[S.theme]||null;
 }
 function trailEndCol(){return S.tg.grad?gradCol(1):traceCol();}
