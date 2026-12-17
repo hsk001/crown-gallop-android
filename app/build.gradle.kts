@@ -10,8 +10,8 @@ android {
         applicationId = "com.crowngallop.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.1.2"
+        versionCode = 5
+        versionName = "1.1.3"
     }
 
     // Release signing. The keystore and passwords come from GitHub secrets at build time,
